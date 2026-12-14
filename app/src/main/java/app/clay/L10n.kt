@@ -606,6 +606,21 @@ object L10n {
     )
 
     private fun part4(): Map<String, String> = mapOf(
+        "ควบคุมหน้าจอ" to "Screen control",
+        "ปิดการควบคุมหน้าจออยู่ในตั้งค่า" to "Screen control is turned off in Settings",
+        "เปิดสิทธิ์ \"ควบคุมหน้าจอ\" ของ Clay ก่อน แล้วกดลองอีกครั้ง" to "Turn on Clay's \"Screen control\" accessibility service, then tap Try again",
+        "ยังไม่ได้เปิดสิทธิ์ควบคุมจอของ Clay" to "Clay's screen control isn't turned on",
+        "Clay กำลังควบคุมจออยู่แล้ว" to "Clay is already controlling the screen",
+        "กำลังดูหน้าจอ…" to "Looking at the screen…",
+        "Clay กำลังควบคุมจอ…" to "Clay is controlling the screen…",
+        "เปิดสิทธิ์ / ลองอีกครั้ง" to "Turn on / Try again",
+        "ให้ Clay เปิดแอปอื่นแล้วกด พิมพ์ และเลื่อนแทนคุณ เช่น ส่งไลน์ จะหยุดถามคุณก่อนส่ง จ่ายเงิน หรือลบทุกครั้ง และไม่กรอกรหัสผ่านให้\n\nถ้าเปิดไม่ได้ (Android 13 ขึ้นไป): ตั้งค่า → แอป → Clay → ⋮ → อนุญาตการตั้งค่าที่จำกัด แล้วลองใหม่" to "Lets Clay open other apps and tap, type and scroll for you, e.g. send a LINE message. It always asks before sending, paying or deleting, and never types passwords.\n\nCan't turn it on (Android 13+)? Settings → Apps → Clay → ⋮ → Allow restricted settings, then try again.",
+        "ให้ AI ควบคุมหน้าจอได้" to "Let the AI control the screen",
+        "สิทธิ์การช่วยเหลือพิเศษ" to "Accessibility permission",
+        "เปิดอยู่" to "On",
+        "ยังไม่ได้เปิด" to "Off",
+        "Google ไม่ตอบกลับ (รหัส %@) ตรวจสอบ Android OAuth client: package app.mali.chat + SHA-1" to "Google didn't respond (code %@). Check the Android OAuth client: package app.mali.chat + SHA-1",
+        "ยกเลิกการล็อกอิน หรือแอปยังไม่ได้ลงทะเบียนใน Google Cloud (package app.mali.chat + SHA-1)" to "Sign-in was cancelled, or the app isn't registered in Google Cloud yet (package app.mali.chat + SHA-1)",
         "มี %@ รายการ" to "%@ items",
         "ยังไม่รองรับคำสั่ง \"%@\"" to "The \"%@\" action isn't supported yet",
         "เกิดข้อผิดพลาด" to "Something went wrong",

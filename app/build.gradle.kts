@@ -13,8 +13,8 @@ android {
         applicationId = "app.mali.chat"
         minSdk = 26
         targetSdk = 34
-        versionCode = 16
-        versionName = "9.2"
+        versionCode = 17
+        versionName = "9.3"
     }
 
     signingConfigs {

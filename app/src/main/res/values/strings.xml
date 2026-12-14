@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="screen_service_label">Clay – Screen control</string>
+    <string name="screen_service_description">Lets Clay see your screen and tap, type and scroll in other apps when you ask it to do a task (for example, send a LINE message). It only acts while a task you started is running, shows a Stop button the whole time, and always asks you before sending, posting, paying or deleting. It never types passwords or codes.</string>
+</resources>

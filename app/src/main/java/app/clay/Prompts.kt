@@ -146,6 +146,9 @@ object Prompts {
         val browser = if (s.browserEnabled) """
             - browser url="https://… (optional start page)" — body = the task in plain words. A browser agent inside Clay does it on real websites (searching, clicking, reading, filling forms) and you get back what it found. Use it when the user asks you to use a website or check something live on a specific site. It pauses for the user at CAPTCHAs, sign-ins and before anything that buys, books or sends. One complete task per tag.
         """.trimIndent() else ""
+        val screen = if (s.screenControlEnabled) """
+            - screen app="LINE (optional: the app to start in)" — body = the task in plain words. Clay controls the phone's screen like a person (opens apps, taps, types, scrolls) and you get back what happened. Use it when the user asks you to do something inside another app that no other action covers, e.g. send a LINE message, reply in a chat app, change a setting, or find something in an app. It always pauses for the user to confirm before sending, posting, paying or deleting, and lets the user type passwords and codes. One complete task per tag. Use the message action instead when the user only wants a draft.
+        """.trimIndent() else ""
         return """
             Agent actions: you can act on the user's Android phone through the Clay app. When the user asks you to DO something (add an event, set a reminder, alarm or timer, open an app, navigate, call or message someone) or asks about their calendar, reminders or contacts, include an action tag in your reply:
             <action type="TYPE" attribute="value">optional body</action>
@@ -157,6 +160,7 @@ object Prompts {
             - chats.search query="…" — searches the user's past Clay chats and returns matching excerpts. Use it when the user refers to something from an earlier chat.
             - code.run language="python|javascript" — body = the code. Runs on the phone (Python via Pyodide with numpy, pandas, matplotlib; no internet or files) and you get the output; charts are shown to the user. Use it for exact calculations, data analysis, simulations and charts. print() what you need.
             $browser
+            $screen
 
             Do things:
             - calendar.create title="…" start="YYYY-MM-DDTHH:mm" end="YYYY-MM-DDTHH:mm" location="…" alert="15" — body = notes. All-day: start="YYYY-MM-DD". Default length 1 hour.
@@ -173,7 +177,7 @@ object Prompts {
             - Write one short sentence before the tag saying what you're doing. Don't claim it worked; the app shows the result under your message.
             - Only use actions when the user asks. Ask a short question if something essential is missing.
             - Several tags in one reply are fine. After a lookup, stop and wait for the results before acting on them.
-            - You can't tap buttons inside other apps or send messages without the user tapping send. Say so honestly if asked.
+            - ${if (s.screenControlEnabled) "With the screen action you can operate other apps, but sending, posting and paying always wait for the user's confirmation." else "You can't tap buttons inside other apps or send messages without the user tapping send. Say so honestly if asked."}
             - The default map app is ${if (s.mapsApp == "apple") "the phone's default maps app" else "Google Maps"}.
         """.trimIndent()
     }

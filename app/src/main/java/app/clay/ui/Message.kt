@@ -121,6 +121,7 @@ fun kindIcon(k: AgentKind): ImageVector = when (k) {
     AgentKind.CALL -> Icons.Filled.Call
     AgentKind.MESSAGE -> Icons.Filled.Message
     AgentKind.BROWSER -> Icons.Filled.Language
+    AgentKind.SCREEN -> Icons.Filled.TouchApp
     AgentKind.CHATS_SEARCH -> Icons.Filled.Search
     AgentKind.MCP -> Icons.Filled.Extension
     AgentKind.CODE_RUN -> Icons.Filled.Code
@@ -342,10 +343,11 @@ fun ActionCard(m: ChatMessage, a: AgentAction) {
     val context = LocalContext.current
     val result: AgentResult? = m.actionResults[a.index.toString()]
     val running = result == null && a.isComplete && (ChatStore.isRunningActions(m.id) || ChatStore.streamingMessageId == m.id)
-    val browserLive = a.kind == AgentKind.BROWSER && BrowserAgent.activeKey == "${m.id}#${a.index}"
+    val screenLive = a.kind == AgentKind.SCREEN && app.clay.ScreenAgent.activeKey == "${m.id}#${a.index}"
+    val browserLive = (a.kind == AgentKind.BROWSER && BrowserAgent.activeKey == "${m.id}#${a.index}") || screenLive
     var expanded by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
-    val steps = if (browserLive) BrowserAgent.steps.toList() else result?.steps ?: emptyList()
+    val steps = if (screenLive) app.clay.ScreenAgent.steps.toList() else if (browserLive) BrowserAgent.steps.toList() else result?.steps ?: emptyList()
 
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(p.composer).border(0.5.dp, p.border, RoundedCornerShape(14.dp))) {
         Row(Modifier.fillMaxWidth().clickable(enabled = steps.isNotEmpty()) { expanded = !expanded }.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -357,6 +359,7 @@ fun ActionCard(m: ChatMessage, a: AgentAction) {
                 val title = if (a.kind == AgentKind.MCP) (a.attr("server") ?: "Connector") + " · " + (a.attr("tool") ?: "") else a.kind.title
                 Text(title, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = p.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val detail = when {
+                    screenLive -> app.clay.ScreenAgent.status.ifEmpty { tr("กำลังทำงาน…") }
                     browserLive -> BrowserAgent.status.ifEmpty { tr("กำลังทำงาน…") }
                     result == null && !a.isComplete -> tr("กำลังเตรียม…")
                     result == null -> tr("กำลังทำงาน…")
@@ -393,6 +396,7 @@ fun ActionCard(m: ChatMessage, a: AgentAction) {
         val buttons = ArrayList<Pair<String, () -> Unit>>()
         if (result?.status == "ready") {
             val label = when {
+                a.kind == AgentKind.SCREEN -> tr("เปิดสิทธิ์ / ลองอีกครั้ง")
                 a.kind == AgentKind.GMAIL_SEND || a.kind == AgentKind.MCP -> tr("อนุญาต")
                 a.kind.opensApp -> tr("เปิด")
                 else -> tr("ทำเลย")
@@ -413,7 +417,8 @@ fun ActionCard(m: ChatMessage, a: AgentAction) {
         if (result?.status == "done" && !result.undone && result.undoId != null && a.kind.canUndo) {
             buttons.add(tr("เลิกทำ") to { ChatStore.undoAction(m.id, a.index); Unit })
         }
-        if (browserLive) buttons.add(tr("ดูเบราว์เซอร์") to { BrowserAgent.show(expanded = true); Unit })
+        if (screenLive) buttons.add(tr("หยุด") to { app.clay.ScreenAgent.stop(); Unit })
+        else if (browserLive) buttons.add(tr("ดูเบราว์เซอร์") to { BrowserAgent.show(expanded = true); Unit })
         if (buttons.isNotEmpty()) {
             Row(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 buttons.forEachIndexed { i, (label, action) ->

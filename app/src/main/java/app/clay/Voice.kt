@@ -249,7 +249,7 @@ object GeminiLive {
                 args.keys().forEach { k -> attrs[k.lowercase()] = args.opt(k)?.toString() ?: "" }
                 toolActivity = attrs["type"] ?: call.optString("name")
                 val action = AgentAction(0, attrs["type"] ?: "", attrs, attrs["text"] ?: "", true)
-                val response = if (action.kind == AgentKind.UNKNOWN || action.kind == AgentKind.BROWSER) {
+                val response = if (action.kind == AgentKind.UNKNOWN || action.kind == AgentKind.BROWSER || action.kind == AgentKind.SCREEN) {
                     JSONObject().put("status", "failed").put("detail", "This action isn't available in a voice call.")
                 } else {
                     val out = AgentExecutor.run(action, true, "live", confirmed = true)

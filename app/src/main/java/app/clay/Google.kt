@@ -107,7 +107,7 @@ object GoogleAccount {
             }
             return false
         } catch (e: Exception) {
-            lastError = e.message ?: e.toString()
+            lastError = e.message
             return false
         } finally {
             isWorking = false

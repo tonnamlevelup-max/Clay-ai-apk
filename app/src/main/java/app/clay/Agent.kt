@@ -25,7 +25,7 @@ enum class AgentKind(val raw: String) {
     REMINDER_READ("reminder.read"), REMINDER_CREATE("reminder.create"),
     CONTACTS_FIND("contacts.find"),
     ALARM("alarm"), TIMER("timer"), MAPS("maps"), OPEN("open"), CALL("call"), MESSAGE("message"),
-    BROWSER("browser"), CHATS_SEARCH("chats.search"), MCP("mcp"), CODE_RUN("code.run"),
+    BROWSER("browser"), SCREEN("screen"), CHATS_SEARCH("chats.search"), MCP("mcp"), CODE_RUN("code.run"),
     GMAIL_SEARCH("gmail.search"), GMAIL_READ("gmail.read"), GMAIL_DRAFT("gmail.draft"), GMAIL_SEND("gmail.send"),
     DRIVE_SEARCH("drive.search"), DRIVE_READ("drive.read"), DRIVE_CREATE("drive.create"),
     UNKNOWN("unknown");
@@ -33,7 +33,7 @@ enum class AgentKind(val raw: String) {
     val isGoogle: Boolean get() = this in setOf(GMAIL_SEARCH, GMAIL_READ, GMAIL_DRAFT, GMAIL_SEND, DRIVE_SEARCH, DRIVE_READ, DRIVE_CREATE)
 
     /** Looks something up; the result goes back to the AI, which then answers. */
-    val isRead: Boolean get() = this in setOf(CALENDAR_READ, REMINDER_READ, CONTACTS_FIND, BROWSER, CHATS_SEARCH, MCP, CODE_RUN) || isGoogle
+    val isRead: Boolean get() = this in setOf(CALENDAR_READ, REMINDER_READ, CONTACTS_FIND, BROWSER, SCREEN, CHATS_SEARCH, MCP, CODE_RUN) || isGoogle
 
     val opensApp: Boolean get() = this in setOf(MAPS, OPEN, CALL, MESSAGE)
     val canUndo: Boolean get() = this in setOf(CALENDAR_CREATE, REMINDER_CREATE)
@@ -51,6 +51,7 @@ enum class AgentKind(val raw: String) {
         CALL -> tr("โทร")
         MESSAGE -> tr("ส่งข้อความ")
         BROWSER -> tr("ใช้เบราว์เซอร์")
+        SCREEN -> tr("ควบคุมหน้าจอ")
         CHATS_SEARCH -> tr("ค้นแชตเก่า")
         MCP -> "Connector"
         CODE_RUN -> tr("รันโค้ด")
@@ -104,6 +105,7 @@ object AgentExecutor {
             }
             AgentKind.CODE_RUN -> codeRun(action)
             AgentKind.BROWSER -> browser(action, key)
+            AgentKind.SCREEN -> screen(action, key, confirmed)
             AgentKind.MCP -> mcp(action, confirmed)
             AgentKind.GMAIL_SEARCH, AgentKind.GMAIL_READ, AgentKind.GMAIL_DRAFT, AgentKind.GMAIL_SEND,
             AgentKind.DRIVE_SEARCH, AgentKind.DRIVE_READ, AgentKind.DRIVE_CREATE -> google(action, confirmed)
@@ -472,6 +474,21 @@ object AgentExecutor {
         return Outcome(
             AgentResult(status = if (r.success) "done" else "failed", detail = r.summary.take(140), steps = r.steps),
             report = "Browser task: $task\n\n${if (r.success) "Result" else "Stopped"}:\n${r.report.take(10000)}",
+        )
+    }
+
+    private suspend fun screen(a: AgentAction, key: String, confirmed: Boolean): Outcome {
+        if (!AppSettings.screenControlEnabled) return failed(tr("ปิดการควบคุมหน้าจออยู่ในตั้งค่า"), needsSettings = true)
+        val task = a.trimmedBody ?: return failed(tr("ไม่มีงานให้ทำ"))
+        if (!ClayAccessibilityService.isEnabled(ctx) || ClayAccessibilityService.instance == null) {
+            if (confirmed) ClayAccessibilityService.openSettings(ctx)
+            return Outcome(AgentResult(status = "ready", detail = tr("เปิดสิทธิ์ \"ควบคุมหน้าจอ\" ของ Clay ก่อน แล้วกดลองอีกครั้ง")))
+        }
+        val r = ScreenAgent.run(task, a.attr("app"), key)
+        return Outcome(
+            AgentResult(status = if (r.success) "done" else "failed", detail = r.summary.take(140), steps = r.steps),
+            report = "Screen task: $task\n\n${if (r.success) "Result" else "Stopped"}:\n${r.summary.take(6000)}",
+            opened = true,
         )
     }
 

@@ -207,7 +207,7 @@ private fun MainPage(go: (Page) -> Unit) {
     }
     Group {
         NavRow(Icons.Filled.Lock, tr("ความเป็นส่วนตัว")) { go(Page.PRIVACY) }
-        NavRow(Icons.Filled.Info, tr("เกี่ยวกับ"), "Clay 9.2") { go(Page.ABOUT) }
+        NavRow(Icons.Filled.Info, tr("เกี่ยวกับ"), "Clay 9.3") { go(Page.ABOUT) }
     }
 }
 
@@ -364,6 +364,14 @@ private fun CapabilitiesPage() {
         ToggleRow(tr("เปิดแอปอื่นให้อัตโนมัติ"), tr("ปิดไว้ = ต้องกดปุ่ม \"เปิด\" เอง"), s.agentAutoOpen, enabled = s.agentEnabled) { s.agentAutoOpen = it }
         ToggleRow(tr("เบราว์เซอร์ของ Clay"), tr("ให้ AI ใช้เว็บไซต์จริงแทนคุณ หยุดรอคุณเมื่อเจอ CAPTCHA หรือการชำระเงิน"), s.browserEnabled, enabled = s.agentEnabled) { s.browserEnabled = it }
         ToggleRow(tr("ตำแหน่งที่ตั้ง"), tr("ใช้หาที่ใกล้ๆ เส้นทาง และสภาพอากาศ"), s.locationEnabled, enabled = s.agentEnabled) { s.locationEnabled = it }
+    }
+    val context = LocalContext.current
+    val serviceOn = app.clay.ClayAccessibilityService.instance != null
+    Group(tr("ควบคุมหน้าจอ"), tr("ให้ Clay เปิดแอปอื่นแล้วกด พิมพ์ และเลื่อนแทนคุณ เช่น ส่งไลน์ จะหยุดถามคุณก่อนส่ง จ่ายเงิน หรือลบทุกครั้ง และไม่กรอกรหัสผ่านให้\n\nถ้าเปิดไม่ได้ (Android 13 ขึ้นไป): ตั้งค่า → แอป → Clay → ⋮ → อนุญาตการตั้งค่าที่จำกัด แล้วลองใหม่")) {
+        ToggleRow(tr("ให้ AI ควบคุมหน้าจอได้"), checked = s.screenControlEnabled, enabled = s.agentEnabled) { s.screenControlEnabled = it }
+        NavRow(Icons.Filled.Widgets, tr("สิทธิ์การช่วยเหลือพิเศษ"), if (serviceOn) tr("เปิดอยู่") else tr("ยังไม่ได้เปิด")) {
+            app.clay.ClayAccessibilityService.openSettings(context)
+        }
     }
     Group(tr("แอปแผนที่")) {
         ChoiceRow("Google Maps", s.mapsApp == "google") { s.mapsApp = "google" }
@@ -647,7 +655,7 @@ private fun AboutPage() {
         ClayLogo(84.dp)
         Spacer(Modifier.size(14.dp))
         Text("Clay", fontFamily = Serif, fontSize = 32.sp, color = p.text)
-        Text(trf("เวอร์ชัน %@ · Android", "9.2"), color = p.text2, fontSize = 14.sp)
+        Text(trf("เวอร์ชัน %@ · Android", "9.3"), color = p.text2, fontSize = 14.sp)
         Spacer(Modifier.size(18.dp))
         Text(tr("สร้างโดย Claycover'Teams"), color = p.text, fontWeight = FontWeight.Medium)
         Spacer(Modifier.size(6.dp))

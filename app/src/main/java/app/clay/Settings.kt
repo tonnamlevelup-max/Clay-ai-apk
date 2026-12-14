@@ -134,6 +134,7 @@ object AppSettings {
     var agentAutoOpen by Pref("agentAutoOpen", true)
     var mapsApp by Pref("mapsApp", "google")
     var browserEnabled by Pref("browserEnabled", true)
+    var screenControlEnabled by Pref("screenControlEnabled", true)
     var locationEnabled by Pref("locationEnabled", true)
     var liveNotifications by Pref("liveActivitiesEnabled", true)
 
