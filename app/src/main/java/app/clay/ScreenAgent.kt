@@ -138,13 +138,13 @@ object ScreenAgent {
         var repeats = 0
         for (n in 1..MAX_STEPS) {
             if (cancelled) return stopped()
-            setStatus(tr("กำลังดูหน้าจอ…"))
+            updateStatus(tr("กำลังดูหน้าจอ…"))
             val screen = snapshot(s)
             if (screen.foreignClay) {
                 // Our own app is on top (e.g. after a notification tap): step out again.
                 s.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME); waitForIdle(); continue
             }
-            setStatus(tr("กำลังคิด…"))
+            updateStatus(tr("กำลังคิด…"))
             val commands = nextCommands(s, task, history, screen)
             if (commands.isNullOrEmpty()) return RunResult(false, tr("AI ตอบกลับไม่ได้ ลองใหม่อีกครั้ง"), steps.toList())
             if (cancelled) return stopped()
@@ -205,7 +205,7 @@ object ScreenAgent {
                     }
                 }
                 addStep("click", trf("กด \"%@\"", BrowserAgent.short(label)))
-                setStatus(trf("กำลังกด \"%@\"…", BrowserAgent.short(label)))
+                updateStatus(trf("กำลังกด \"%@\"…", BrowserAgent.short(label)))
                 val long = c.action == "long_press"
                 val ok = when {
                     el != null -> click(s, el, long)
@@ -226,7 +226,7 @@ object ScreenAgent {
                 }
                 val text = c.text ?: ""
                 addStep("keyboard", trf("พิมพ์ \"%@\"", BrowserAgent.short(text)))
-                setStatus(trf("กำลังพิมพ์ \"%@\"…", BrowserAgent.short(text)))
+                updateStatus(trf("กำลังพิมพ์ \"%@\"…", BrowserAgent.short(text)))
                 val ok = typeInto(el, text)
                 delay(400)
                 history.add("$n. Typed \"$text\" into [${c.id}]" + if (ok) "" else " (failed)")
@@ -271,13 +271,13 @@ object ScreenAgent {
         LiveStatus.browserProgress(text)
     }
 
-    private fun setStatus(t: String) {
+    private fun updateStatus(t: String) {
         status = t
         overlayStatus?.post { overlayStatus?.text = t }
     }
 
     private suspend fun askUser(h: Handoff): Boolean {
-        setStatus(tr("รอคุณอยู่…"))
+        updateStatus(tr("รอคุณอยู่…"))
         val d = CompletableDeferred<Boolean>()
         handoffResult = d
         withContext(Dispatchers.Main) { showHandoff(h) }
