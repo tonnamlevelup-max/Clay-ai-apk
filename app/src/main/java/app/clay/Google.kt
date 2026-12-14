@@ -74,8 +74,13 @@ object GoogleAccount {
         val pending = result.pendingIntent ?: return null
         val main = MainActivity.current ?: return null
         val activityResult = main.launchIntentSender(IntentSenderRequest.Builder(pending.intentSender).build())
-        if (activityResult.resultCode != Activity.RESULT_OK) return null
-        return client.getAuthorizationResultFromIntent(activityResult.data)
+        val data = activityResult.data
+        // Even when cancelled, the intent usually carries Google's real error (e.g. 10 = app not registered).
+        if (data != null) return client.getAuthorizationResultFromIntent(data)
+        if (activityResult.resultCode != Activity.RESULT_OK) {
+            throw AIError(trf("Google ไม่ตอบกลับ (รหัส %@) ตรวจสอบ Android OAuth client: package app.mali.chat + SHA-1", activityResult.resultCode.toString()))
+        }
+        return null
     }
 
     /** Step 1 = basic profile only; with gmail/drive = step 2. */
@@ -85,7 +90,8 @@ object GoogleAccount {
         try {
             val wantGmail = !basicOnly && gmail || hasGmail
             val wantDrive = !basicOnly && drive || hasDrive
-            val result = authorize(scopesFor(wantGmail, wantDrive), interactive = true) ?: return false
+            val result = authorize(scopesFor(wantGmail, wantDrive), interactive = true)
+                ?: throw AIError(tr("ล็อกอินไม่สำเร็จ"))
             val access = result.accessToken ?: throw AIError(tr("ล็อกอินไม่สำเร็จ"))
             token = access to System.currentTimeMillis() + 50 * 60_000
             grantedScopes = result.grantedScopes.toSet()
@@ -95,13 +101,13 @@ object GoogleAccount {
         } catch (e: ApiException) {
             lastError = when (e.statusCode) {
                 10 -> tr("ยังไม่ได้ลงทะเบียนแอป Android ใน Google Cloud (package app.mali.chat + SHA-1)")
-                12501, 16 -> null
+                12501, 16 -> tr("ยกเลิกการล็อกอิน หรือแอปยังไม่ได้ลงทะเบียนใน Google Cloud (package app.mali.chat + SHA-1)")
                 7 -> tr("ไม่มีอินเทอร์เน็ต")
-                else -> "Google: ${e.statusCode} ${e.message ?: ""}".trim()
+                else -> "Google error ${e.statusCode}: ${e.message ?: ""}".trim()
             }
             return false
         } catch (e: Exception) {
-            lastError = e.message
+            lastError = e.message ?: e.toString()
             return false
         } finally {
             isWorking = false
